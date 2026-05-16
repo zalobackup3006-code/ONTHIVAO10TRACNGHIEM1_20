@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super English Kids</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pangolin&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Celebration (Cập nhật bản mới nhất để hỗ trợ emoji) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            color: #333;
+            overflow-x: hidden;
+        }
+        .font-kids {
+            font-family: 'Pangolin', cursive;
+        }
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        .modern-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .btn-hover-effect {
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-hover-effect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .btn-hover-effect:active {
+            transform: translateY(0);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        .nav-drawer {
+            transition: transform 0.3s ease-in-out;
+            transform: translateX(100%);
+        }
+        .nav-drawer.open {
+            transform: translateX(0);
+        }
+        .option-btn {
+            transition: all 0.2s;
+        }
+        .option-btn.selected {
+            border-color: #4f46e5;
+            background-color: #e0e7ff;
+            color: #4f46e5;
+            font-weight: bold;
+        }
+        .option-btn.correct {
+            border-color: #10b981;
+            background-color: #d1fae5;
+            color: #047857;
+        }
+        .option-btn.wrong {
+            border-color: #ef4444;
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+        /* Combo Text Animations */
+        .combo-anim {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, fadeOut 0.5s ease-in 1.5s forwards;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+            50% { transform: scale(1.3) rotate(5deg); opacity: 1; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.5)); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5)); }
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+
+    <!-- WELCOME SCREEN -->
+    <div id="welcome-screen" class="fixed inset-0 flex items-center justify-center modern-gradient z-50">
+        <div class="glass-card p-10 rounded-3xl max-w-md w-full mx-4 text-center transform hover:scale-105 transition-transform duration-300">
+            <div class="text-6xl mb-4">🚀</div>
+            <h1 class="text-4xl font-kids font-bold text-indigo-800 mb-2">Super English</h1>
+            <p class="text-gray-600 mb-8 font-semibold">Chinh phục 500 câu hỏi Tiếng Anh!</p>
+            
+            <div class="mb-6 text-left">
+                <label class="block text-sm font-bold text-gray-700 mb-2" for="student-name">Tên của chiến binh:</label>
+                <input type="text" id="student-name" class="w-full px-4 py-3 rounded-xl border-2 border-indigo-200 focus:border-indigo-500 focus:ring-0 outline-none text-lg" placeholder="Nhập tên của em...">
+            </div>
+            
+            <button onclick="startApp()" class="w-full py-4 bg-indigo-600 text-white font-bold rounded-xl text-lg btn-hover-effect hover:bg-indigo-700 flex items-center justify-center gap-2">
+                <span>Bắt Đầu Ngay</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN APP SCREEN (Hidden initially) -->
+    <div id="app-screen" class="hidden flex-1 flex flex-col h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-sm px-4 py-3 sm:px-6 flex justify-between items-center z-10 relative">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full modern-gradient flex items-center justify-center text-white font-bold text-xl" id="avatar-initial">A</div>
+                <div>
+                    <h2 class="font-bold text-gray-800 leading-tight" id="header-name">Học Sinh</h2>
+                    <p class="text-xs text-indigo-600 font-bold" id="progress-text">Hoàn thành: 0/500</p>
+                </div>
+            </div>
+            
+            <div class="flex-1 max-w-md mx-6 hidden sm:block">
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar-desktop" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <button onclick="toggleNav()" class="p-2 text-gray-600 hover:text-indigo-600 transition-colors">
+                <i class="fa-solid fa-bars text-2xl"></i>
+            </button>
+        </header>
+
+        <!-- Mobile Progress Bar -->
+        <div class="w-full bg-gray-200 h-1.5 sm:hidden">
+            <div id="progress-bar-mobile" class="bg-indigo-600 h-1.5 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center items-start">
+            <div class="w-full max-w-3xl glass-card rounded-2xl p-6 sm:p-10 relative">
+                
+                <!-- Badge & Instruction -->
+                <div class="flex flex-wrap justify-between items-start mb-6 gap-2">
+                    <span id="sample-badge" class="bg-indigo-100 text-indigo-800 text-sm font-bold px-3 py-1 rounded-full border border-indigo-200">
+                        <i class="fa-solid fa-bookmark mr-1"></i> Sample 1
+                    </span>
+                    <span id="q-id-badge" class="bg-gray-100 text-gray-600 text-sm font-bold px-3 py-1 rounded-full">
+                        Câu <span id="current-q-num">1</span>/500
+                    </span>
+                </div>
+                
+                <h3 id="instruction-text" class="text-gray-500 font-semibold mb-4 text-sm sm:text-base border-l-4 border-indigo-400 pl-3">
+                    Instruction here...
+                </h3>
+
+                <!-- Question Text -->
+                <div id="question-text" class="text-xl sm:text-2xl font-bold text-gray-800 mb-6 leading-relaxed">
+                    Question text goes here...
+                </div>
+
+                <!-- Input Area (Options or Text Input) -->
+                <div id="input-area" class="space-y-3 mb-8">
+                    <!-- Dynamic content injected via JS -->
+                </div>
+
+                <!-- Feedback Area -->
+                <div id="feedback-area" class="hidden rounded-xl p-4 mb-6 transform transition-all duration-300">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="text-2xl mt-1"></div>
+                        <div>
+                            <h4 id="feedback-title" class="font-bold text-lg mb-1"></h4>
+                            <p id="feedback-desc" class="text-gray-700"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex justify-end gap-3 border-t border-gray-100 pt-6">
+                    <button id="btn-check" onclick="checkAnswer()" class="px-6 py-3 bg-indigo-600 text-white font-bold rounded-xl btn-hover-effect hover:bg-indigo-700 w-full sm:w-auto">
+                        Kiểm tra <i class="fa-solid fa-check ml-1"></i>
+                    </button>
+                    <button id="btn-next" onclick="nextQuestion()" class="hidden px-6 py-3 bg-green-500 text-white font-bold rounded-xl btn-hover-effect hover:bg-green-600 w-full sm:w-auto">
+                        Tiếp tục <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                    <button id="btn-sample-report" onclick="showSampleReport()" class="hidden px-6 py-3 bg-blue-500 text-white font-bold rounded-xl btn-hover-effect hover:bg-blue-600 w-full sm:w-auto">
+                        Báo Cáo Sample <i class="fa-solid fa-flag ml-1"></i>
+                    </button>
+                    <button id="btn-report" onclick="showReport()" class="hidden px-6 py-3 bg-yellow-500 text-white font-bold rounded-xl btn-hover-effect hover:bg-yellow-600 w-full sm:w-auto">
+                        Xem Báo Cáo Cuối <i class="fa-solid fa-chart-pie ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- NAVIGATION DRAWER -->
+    <div id="nav-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden" onclick="toggleNav()"></div>
+    <div id="nav-drawer" class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-50 nav-drawer flex flex-col">
+        <div class="p-4 border-b flex justify-between items-center bg-indigo-50">
+            <h3 class="font-bold text-indigo-800 text-lg"><i class="fa-solid fa-map-location-dot mr-2"></i> Bản đồ bài tập</h3>
+            <button onclick="toggleNav()" class="text-gray-500 hover:text-red-500 text-xl w-8 h-8 flex items-center justify-center rounded-full hover:bg-red-50">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4" id="nav-grid-container">
+            <!-- Dynamic Grid injected via JS -->
+        </div>
+    </div>
+
+    <!-- COMBO KILL POPUP -->
+    <div id="combo-popup" class="fixed inset-0 flex items-center justify-center pointer-events-none z-[99999] hidden">
+        <h1 id="combo-text" class="text-6xl sm:text-8xl md:text-9xl font-black italic text-transparent bg-clip-text text-center px-4" 
+            style="-webkit-text-stroke: 3px white;">
+            DOUBLE KILL!
+        </h1>
+    </div>
+
+    <!-- SAMPLE REPORT SCREEN -->
+    <div id="sample-report-screen" class="hidden fixed inset-0 bg-black bg-opacity-60 z-50 overflow-y-auto">
+        <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="glass-card rounded-3xl max-w-2xl w-full p-6 sm:p-10 relative text-center">
+                <button onclick="closeSampleReport()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+                <div class="text-6xl mb-4">🎯</div>
+                <h2 class="text-3xl font-kids font-bold text-indigo-800 mb-2">Hoàn thành Sample <span id="sr-sample-id"></span>!</h2>
+                <p class="text-gray-600 mb-8 font-semibold">Cùng xem lại thành quả của em trong Sample này nhé!</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-indigo-50 rounded-2xl p-6 border border-indigo-100">
+                        <div class="text-sm text-gray-500 font-bold mb-1">Đã hoàn thành</div>
+                        <div class="text-3xl font-bold text-indigo-800" id="sr-passed">25/25</div>
+                    </div>
+                    <div class="bg-green-50 rounded-2xl p-6 border border-green-100">
+                        <div class="text-sm text-gray-500 font-bold mb-1">Đúng lần đầu</div>
+                        <div class="text-3xl font-bold text-green-700" id="sr-perfect">0</div>
+                    </div>
+                    <div class="bg-orange-50 rounded-2xl p-6 border border-orange-100">
+                        <div class="text-sm text-gray-500 font-bold mb-1">Cần ôn tập</div>
+                        <div class="text-3xl font-bold text-orange-700" id="sr-redo">0</div>
+                    </div>
+                </div>
+                <button onclick="nextQuestion()" class="px-8 py-4 bg-indigo-600 text-white font-bold rounded-xl text-lg btn-hover-effect hover:bg-indigo-700">
+                    Tiếp tục hành trình <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FINAL REPORT SCREEN -->
+    <div id="report-screen" class="hidden fixed inset-0 modern-gradient z-50 overflow-y-auto">
+        <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="glass-card rounded-3xl max-w-4xl w-full p-6 sm:p-10 relative">
+                <button onclick="closeReport()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+                
+                <div class="text-center mb-8">
+                    <div class="text-6xl mb-4">🏆</div>
+                    <h1 class="text-3xl sm:text-4xl font-kids font-bold text-indigo-800 mb-2">Báo Cáo Tổng Hợp</h1>
+                    <p class="text-gray-600 font-semibold text-lg">Chúc mừng chiến binh <span id="report-name" class="text-indigo-600 font-bold"></span> đã hoàn thành bài tập!</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-indigo-50 rounded-2xl p-6 text-center border border-indigo-100">
+                        <div class="text-indigo-500 text-3xl mb-2"><i class="fa-solid fa-bullseye"></i></div>
+                        <div class="text-sm text-gray-500 font-bold uppercase tracking-wider mb-1">Tổng câu hỏi</div>
+                        <div class="text-3xl font-bold text-indigo-800" id="stat-total">0</div>
+                    </div>
+                    <div class="bg-green-50 rounded-2xl p-6 text-center border border-green-100">
+                        <div class="text-green-500 text-3xl mb-2"><i class="fa-solid fa-star"></i></div>
+                        <div class="text-sm text-gray-500 font-bold uppercase tracking-wider mb-1">Đúng lần đầu (Perfect)</div>
+                        <div class="text-3xl font-bold text-green-700" id="stat-perfect">0</div>
+                    </div>
+                    <div class="bg-orange-50 rounded-2xl p-6 text-center border border-orange-100">
+                        <div class="text-orange-500 text-3xl mb-2"><i class="fa-solid fa-rotate-right"></i></div>
+                        <div class="text-sm text-gray-500 font-bold uppercase tracking-wider mb-1">Cần làm lại (Redo)</div>
+                        <div class="text-3xl font-bold text-orange-700" id="stat-redo">0</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="bg-gray-50 px-6 py-4 border-b border-gray-100">
+                        <h3 class="font-bold text-gray-800"><i class="fa-solid fa-clipboard-list mr-2"></i> Bảng phân tích lỗi sai (Cần lưu ý)</h3>
+                    </div>
+                    <div class="max-h-96 overflow-y-auto p-0">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 sticky top-0">
+                                    <th class="py-3 px-4 text-sm font-bold text-gray-500 border-b">ID</th>
+                                    <th class="py-3 px-4 text-sm font-bold text-gray-500 border-b">Câu hỏi</th>
+                                    <th class="py-3 px-4 text-sm font-bold text-gray-500 border-b">Đáp án đúng</th>
+                                    <th class="py-3 px-4 text-sm font-bold text-gray-500 border-b">Số lần sai</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mistakes-table-body" class="divide-y divide-gray-100 text-sm">
+                                <!-- Mistakes injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC & DATA -->
+    <script>
+        // --- DATA INJECTION & PARSING ---
+        const I = {
+            P: "Choose the word whose underlined part is pronounced differently.",
+            S: "Choose the word whose stress pattern is different.",
+            V: "Supply the correct form of the verbs in brackets.",
+            W: "Supply the correct form of the words in capital.",
+            G: "Choose the word or phrase that best fits the gap."
+        };
+
+        const rawQ = [
+            // --- SAMPLE 1 ---
+            [1,'M',I.P, "1. A. wanted  B. played  C. listened  D. answered", ["wanted", "played", "listened", "answered"], 0, "Đuôi -ed trong 'wanted' đọc là /ɪd/, còn lại đọc là /d/.", null],
+            [1,'M',I.P, "2. A. sit  B. light  C. city  D. swim", ["sit", "light", "city", "swim"], 1, "'light' có âm /ai/, các từ còn lại âm /i/.", null],
+            [1,'M',I.P, "3. A. weather  B. brother  C. theater  D. there", ["weather", "brother", "theater", "there"], 2, "'theater' âm /θ/, còn lại âm /ð/.", null],
+            [1,'M',I.S, "4. A. garden  B. donate  C. student  D. mother", ["garden", "donate", "student", "mother"], 1, "'donate' nhấn âm 2, còn lại âm 1.", "donate (v): quyên góp, ủng hộ."],
+            [1,'M',I.S, "5. A. company  B. pollution  C. tomato  D. typhoon", ["company", "pollution", "tomato", "typhoon"], 0, "'company' nhấn âm 1, còn lại âm 2.", "typhoon (n): bão nhiệt đới."],
+            [1,'F',I.V, "6. She often (watch) ___ TV in the evening.", null, "watches", "Trạng từ 'often' -> Hiện tại đơn, chủ ngữ số ít thêm -es.", null],
+            [1,'F',I.V, "7. They (play) ___ football in the park yesterday.", null, "played", "'yesterday' -> Quá khứ đơn.", null],
+            [1,'F',I.V, "8. When he (sleep) ___ last night, someone knocked on the door.", null, "was sleeping", "Hành động đang diễn ra (quá khứ tiếp diễn) thì có hđ khác xen vào (quá khứ đơn).", "knocked on the door: gõ cửa."],
+            [1,'F',I.V, "9. I like (listen) ___ to pop music.", null, "listening", "Sau 'like' dùng V-ing (sở thích).", null],
+            [1,'F',I.V, "10. The man (stand) ___ over there is my father.", null, "standing", "Rút gọn mệnh đề quan hệ chủ động dùng V-ing.", "The man (who is) standing over there..."],
+            [1,'F',I.W, "11. His ___ was clear when he won the prize. (HAPPY)", null, "happiness", "Sau tính từ sở hữu 'His' cần Danh từ.", "prize (n): giải thưởng."],
+            [1,'F',I.W, "12. The book is very ___. I love it very much. (INTEREST)", null, "interesting", "Tính từ miêu tả tính chất của vật dùng đuôi -ing.", null],
+            [1,'F',I.W, "13. He drove ___ down the narrow street. (CAREFUL)", null, "carefully", "Cần Trạng từ bổ nghĩa cho động từ thường 'drove'.", "narrow (adj): hẹp."],
+            [1,'F',I.W, "14. We need to ___ the problem as soon as possible. (SOLUTION)", null, "solve", "Sau 'to' cần Động từ nguyên thể.", "solve a problem: giải quyết vấn đề."],
+            [1,'F',I.W, "15. Don’t stand near the stove, it might be ___. (DANGER)", null, "dangerous", "Sau động từ tobe 'be' cần Tính từ.", "stove (n): bếp lò."],
+            [1,'M',I.G, "16. She is ___ doctor in a local hospital.", ["a", "an", "the", "Ø"], 0, "Chỉ nghề nghiệp dùng mạo từ 'a/an', 'doctor' bắt đầu bằng phụ âm nên dùng 'a'.", "local hospital: bệnh viện địa phương."],
+            [1,'M',I.G, "17. My family always gathers ___ New Year.", ["in", "on", "at", "to"], 2, "Dịp lễ hội (New Year, Christmas) dùng giới từ 'at'.", "gather (v): tụ tập, quây quần."],
+            [1,'M',I.G, "18. There isn’t ___ milk in the fridge.", ["much", "many", "some", "few"], 0, "Câu phủ định + Danh từ không đếm được (milk) dùng 'much'.", null],
+            [1,'M',I.G, "19. She is ___ than her brother.", ["tall", "taller", "tallest", "most tall"], 1, "Dấu hiệu 'than' -> So sánh hơn. Tính từ ngắn thêm -er.", null],
+            [1,'M',I.G, "20. We stayed at home ___ it was raining.", ["so", "because of", "because", "even though"], 2, "Sau ô trống là một mệnh đề (S+V) mang nghĩa nguyên nhân -> Dùng 'because'.", null],
+            [1,'M',I.G, "21. This is the boy ___ broke the window.", ["which", "who", "whom", "whose"], 1, "Cần đại từ quan hệ thay thế cho người làm Chủ ngữ -> 'who'.", null],
+            [1,'M',I.G, "22. Block: 'Can I help you?' – Blast: '___'", ["Yes, please", "No, I don’t", "I’m sorry", "Thank you"], 0, "Đáp lại lời mời/đề nghị giúp đỡ lịch sự.", null],
+            [1,'M',I.G, "23. Please ___ the volume, I want to hear the news.", ["turn up", "turn off", "turn in", "turn down"], 0, "'turn up': vặn to lên, phù hợp với 'want to hear'.", "volume (n): âm lượng."],
+            [1,'M',I.G, "24. He has to ___ his homework before playing video games.", ["make", "have", "work", "do"], 3, "Cụm từ cố định: 'do homework'.", null],
+            [1,'M',I.G, "25. The teacher gave the students a ___ of advice before the exam.", ["piece", "slice", "block", "portion"], 0, "Cụm danh từ đếm được cho danh từ ko đếm được: 'a piece of advice'.", "advice (n): lời khuyên (không đếm được)."],
+            
+            // --- SAMPLE 2 ---
+            [2,'M',I.P, "1. A. needed B. looked C. helped D. washed", ["needed", "looked", "helped", "washed"], 0, "'needed' /id/, còn lại /t/", null],
+            [2,'M',I.P, "2. A. weather B. teacher C. clean D. eat", ["weather", "teacher", "clean", "eat"], 0, "'weather' /e/, còn lại /i:/", null],
+            [2,'M',I.P, "3. A. though B. thought C. through D. throw", ["though", "thought", "through", "throw"], 0, "'though' /ð/, còn lại /θ/", null],
+            [2,'M',I.S, "4. A. people B. enjoy C. student D. speaker", ["people", "enjoy", "student", "speaker"], 1, "'enjoy' nhấn âm 2, còn lại âm 1", null],
+            [2,'M',I.S, "5. A. beautiful B. pollution C. mechanic D. balloon", ["beautiful", "pollution", "mechanic", "balloon"], 0, "'beautiful' nhấn âm 1, còn lại âm 2", null],
+            [2,'F',I.V, "6. SaTị often (go) ___ fishing in summer.", null, "goes", "Hiện tại đơn số ít", null],
+            [2,'F',I.V, "7. RâuCon (play) ___ Free Fire overnight yesterday.", null, "played", "Quá khứ đơn", null],
+            [2,'F',I.V, "8. When RiĐỗ (have) ___ dinner yesterday, someone sent her a scam message.", null, "was having", "Hành động đang xảy ra trong QK", "scam message: tin nhắn lừa đảo"],
+            [2,'F',I.V, "9. MTP likes (listen) ___ to Jack’s music.", null, "listening", "like + V-ing", null],
+            [2,'F',I.V, "10. The boy (eat) ___ an ice-cream over there is Peter.", null, "eating", "Rút gọn MĐQH chủ động", null],
+            [2,'F',I.W, "11. That was a very ___ movie. I nearly fell asleep. (BORE)", null, "boring", "Tính từ chỉ tính chất sự vật", null],
+            [2,'F',I.W, "12. Mary answered all the questions ___ and won the quiz. (CORRECT)", null, "correctly", "Trạng từ bổ nghĩa cho động từ answered", null],
+            [2,'F',I.W, "13. You should be more ___ when crossing the road. (CARE)", null, "careful", "Sau be cần tính từ", null],
+            [2,'F',I.W, "14. We must ___ our environment from pollution. (PROTECTION)", null, "protect", "Sau must cần V nguyên thể", null],
+            [2,'F',I.W, "15. His ___ made everyone feel disappointed. (FAIL)", null, "failure", "Sau tính từ sở hữu cần Danh từ", "failure (n): sự thất bại"],
+            [2,'M',I.G, "16. They usually go to school ___ bus.", ["in", "on", "by", "with"], 2, "Đi bằng phương tiện giao thông dùng 'by'", null],
+            [2,'M',I.G, "17. There are ___ books on the table.", ["a lot of", "much", "a little", "any"], 0, "books đếm được số nhiều", null],
+            [2,'M',I.G, "18. He is the ___ student in the class.", ["intelligent", "more intelligent", "most intelligent", "intelligent as"], 2, "Dấu hiệu 'the' -> So sánh nhất", null],
+            [2,'M',I.G, "19. I have never visited ___ United States.", ["a", "an", "the", "Ø"], 2, "Tên quốc gia có từ ghép (States, Kingdom) dùng the", null],
+            [2,'M',I.G, "20. We didn’t go for a picnic ___ it rained.", ["because of", "despite", "because", "although"], 2, "Mệnh đề chỉ nguyên nhân -> because", null],
+            [2,'M',I.G, "21. That’s the girl ___ is a famous artist.", ["who", "which", "whose", "whom"], 0, "Đại từ chỉ người làm CN -> who", null],
+            [2,'M',I.G, "22. Raz: “Thank you very much!” – Butterfly: “___”", ["You’re welcome", "I’m sorry", "That’s right", "The same to you"], 0, "Đáp lại lời cảm ơn", null],
+            [2,'M',I.G, "23. Don’t forget to ___ the lights when you leave.", ["take off", "turn off", "get off", "break off"], 1, "Tắt đèn -> turn off", null],
+            [2,'M',I.G, "24. Please ___ a photo of us before we leave.", ["take", "make", "do", "cap"], 0, "Chụp ảnh -> take a photo", null],
+            [2,'M',I.G, "25. He drank a ___ of orange juice after dinner.", ["bar", "bottle", "box", "loaf"], 1, "Nước trái cây đi với chai (bottle) hoặc ly (glass)", null],
+
+            // --- SAMPLE 3 ---
+            [3,'M',I.P, "1. A. invited B. worked C. helped D. asked", ["invited", "worked", "helped", "asked"], 0, "'invited' /id/, còn lại /t/", null],
+            [3,'M',I.G, "25. The teacher asked me to ___ a story.", ["speak", "talk", "say", "tell"], 3, "Kể chuyện -> 'tell a story'.", null]
+        ];
+
+        // --- PARSER CHO SAMPLE 4 ĐẾN 20 ---
+        const additionalRaw = `
+4|M|P|1. A. added  B. stopped  C. missed  D. walked|added,stopped,missed,walked|0|'added' /id/, còn lại /t/|
+4|M|P|2. A. white  B. when  C. whole  D. where|white,when,whole,where|2|'whole' /h/, còn lại /w/|
+4|M|P|3. A. leader  B. teacher  C. weather  D. reader|leader,teacher,weather,reader|2|'weather' /e/, còn lại /i:/|
+4|M|S|4. A. color  B. beauty  C. prefer  D. lovely|color,beauty,prefer,lovely|2|'prefer' âm 2, còn lại âm 1|
+4|M|S|5. A. historic  B. official  C. electrician  D. infinity|historic,official,electrician,infinity|2|'electrician' âm 3, còn lại âm 2|historic (adj): thuộc lịch sử; official (adj): chính thức
+4|F|V|6. My father (drive) ___ to work every morning.|drives|Hiện tại đơn|
+4|F|V|7. Peter (play) ___ badminton with Mary yesterday afternoon.|played|Quá khứ đơn|
+4|F|V|8. She is fond of (draw) ___ pictures.|drawing|Sau giới từ 'of' dùng V-ing|be fond of = like: thích
+4|F|V|9. I would like ___ (drink) some water.|to drink|would like + to V|
+4|F|V|10. I (be) ___ free tomorrow, I will join you.|am|Câu điều kiện loại 1 vế đầu HTĐ. 'If I am free' -> am|
+4|F|W|11. They celebrated the ___ of the new shopping mall. (OPEN)|opening|Danh từ sự khai trương|celebrate (v): kỷ niệm, ăn mừng
+4|F|W|12. He is one of the most ___ people I have ever met. (HELP)|helpful|Tính từ mang tính giúp ích|helpful (adj): hay giúp đỡ, có ích
+4|F|W|13. The little boy cried ___ when he lost his toy. (SAD)|sadly|Trạng từ bổ nghĩa cho ĐT cried|
+4|F|W|14. Let’s ___ for the test together this evening. (PREPARATION)|prepare|Sau Let's + V nguyên thể|prepare (v): chuẩn bị
+4|F|W|15. The island is beautiful but almost ___. (ACCESS)|inaccessible|Tính từ: không thể tiếp cận (ngược nghĩa)|almost (adv): gần như; inaccessible (adj): không thể tiếp cận/đến được
+4|M|G|16. We went to ___ park near my house.|a,an,the,Ø|2|Đã xác định 'near my house' dùng 'the'|
+4|M|G|17. We live ___ a small city by the beach.|in,on,from,to|0|Sống ở thành phố dùng giới từ 'in'|
+4|M|G|18. They live in a ___ house.|old small white,white small old,small white old,small old white|3|Quy tắc OSASCOMP: Size(small) - Age(old) - Color(white)|
+4|M|G|19. The test today was ___ than yesterday’s test.|easiest,more easy,easier,as easy|2|So sánh hơn tính từ kết thúc 'y' -> 'ier'|
+4|M|G|20. She studied hard, ___ she passed the exam.|so,because,although,but|0|Chỉ kết quả 'so'|
+4|M|G|21. The boy ___ sits next to me is very friendly.|who,whom,which,what|0|Đại từ QH chỉ người làm CN|
+4|M|G|22. Chicken: 'Let me help you carry the bag.' – Hoàng Cửu Bảo: '___.'|That’s very kind of you.,Yes I am.,No I can’t.,You’re welcome.|0|Đáp lại lời đề nghị giúp đỡ|carry (v): mang, vác
+4|M|G|23. I’m ___ my lost keys.|looking up,looking after,looking into,looking for|3|Tìm kiếm -> look for|
+4|M|G|24. Could you ___ me a favor, please?|do,make,give,have|0|Cụm: do sb a favor (giúp ai đó)|favor (n): ân huệ, sự giúp đỡ
+4|M|G|25. According to the weather___ it will be raining tonight.|prediction,information,announcement,forecast|3|Cụm: weather forecast (dự báo TT)|According to: Theo như; prediction (n): sự dự đoán; announcement (n): thông báo
+5|M|P|1. A. cleaned  B. played  C. opened  D. wanted|cleaned,played,opened,wanted|3|'wanted' /id/, còn lại /d/|
+5|M|P|2. A. sounds  B. turns  C. chops  D. fills|sounds,turns,chops,fills|2|'chops' /s/ (sau p), còn lại /z/|chop (v): chặt, thái
+5|M|P|3. A. city  B. think  C. time  D. drink|city,think,time,drink|2|'time' /ai/, còn lại /i/|
+5|M|S|4. A. teacher  B. father  C. hotel  D. student|teacher,father,hotel,student|2|'hotel' âm 2, còn lại 1|
+5|M|S|5. A. engineer  B. education  C. understand  D. industry|engineer,education,understand,industry|3|'industry' âm 1, còn lại âm 3|industry (n): công nghiệp
+5|F|V|6. The children usually (go) ___ to bed early.|go|HTĐ số nhiều|
+5|F|V|7. While I (do) ___ my homework, the lights went out.|was doing|QK tiếp diễn xen ngang|went out (go out): tắt (đèn), cúp điện
+5|F|V|8. I would like (visit) ___ Ha Long Bay next summer.|to visit|would like to V|
+5|F|V|9. He (call) ___ me last night.|called|Quá khứ đơn|
+5|F|V|10. I suggest that he ___ (study) harder for the exam.|study|Cấu trúc suggest that S + (should) V nguyên thể|
+5|F|W|11. My father gives me good ___ whenever I have problems. (ADVISE)|advice|Danh từ lời khuyên|whenever (conj): bất cứ khi nào
+5|F|W|12. The cake looks ___ and smells delicious. (TASTE)|tasty|Tính từ sau động từ tri giác looks|tasty (adj): ngon miệng
+5|F|W|13. She sings ___ in front of the class. (CONFIDENT)|confidently|Trạng từ|confidently (adv): một cách tự tin
+5|F|W|14. Please ___ the window. It’s too hot here. (OPENING)|open|Câu mệnh lệnh V nguyên thể|
+5|F|W|15. The sofa looks nice but it is quite ___. (COMFORT)|uncomfortable|Tính từ trái nghĩa (dựa vào 'but')|uncomfortable (adj): không thoải mái
+5|M|G|16. My father drinks ___ cup of coffee every day.|a,an,the,Ø|0|Một tách (số đếm)|
+5|M|G|17. The picture is hanging ___ the wall.|in,on,at,to|1|Trên tường dùng 'on'|hang (v): treo
+5|M|G|18. Look at that man. Do you know ___?|he,him,his,he’s|1|Đại từ làm tân ngữ|
+5|M|G|19. This road is the ___ of all to the destination.|the longer,longest,long,longer|1|So sánh nhất (the longest)|destination (n): điểm đến
+5|M|G|20. She could not attend the party ___ she got sick.|because of,despite,because,although|2|Liên từ đi với mệnh đề -> because|attend (v): tham gia
+5|M|G|21. The house ___ we visited was built 100 years ago.|who,whom,which,what|2|Vật dùng which|
+5|M|G|22. Elsu: 'Would you like some coffee?' – Florentino: '___.'|Yes please.,No I don’t.,Yes I am.,That’s true.|0|Đáp lại lời mời|
+5|M|G|23. The police are ___ the matter.|looking for,looking into,looking up,looking after|1|look into: điều tra|matter (n): vấn đề, vụ việc
+5|M|G|24. She always ___ attention to what the teacher says.|pays,gives,makes,has|0|Cụm: pay attention to|pay attention to: chú ý vào
+5|M|G|25. He made a big ___ in the exam.|mistake,fault,wrong,error|0|Cụm: make a mistake|mistake (n): lỗi lầm
+6|M|P|1. A. owned  B. rained  C. loved  D. marked|owned,rained,loved,marked|3|'marked' /t/, còn lại /d/|
+6|M|P|2. A. around  B. found  C. thousand  D. serious|around,found,thousand,serious|3|'serious' âm /iə/, còn lại /au/|serious (adj): nghiêm túc, nghiêm trọng
+6|M|P|3. A. clubs  B. books  C. hats  D. stamps|clubs,books,hats,stamps|0|'clubs' /z/, còn lại /s/ (sau k,t,p)|
+6|M|S|4. A. orange  B. attract  C. common  D. signal|orange,attract,common,signal|1|'attract' âm 2, còn lại âm 1|attract (v): thu hút; signal (n): tín hiệu
+6|M|S|5. A. powerful  B. electric  C. relation  D. decisive|powerful,electric,relation,decisive|0|'powerful' âm 1, còn lại âm 2|decisive (adj): quyết đoán
+6|F|V|6. If you (paint) ___ the walls white, the room will be much brighter.|paint|Câu ĐK loại 1 vế if HTĐ|brighter (adj): sáng sủa hơn
+6|F|V|7. Bill saw an elephant when he (go) ___ over the bridge.|was going|Đang đi thì nhìn thấy|
+6|F|V|8. On Saturdays, I enjoy (go) ___ to the concert with my friends.|going|enjoy + V-ing|concert (n): buổi hòa nhạc
+6|F|V|9. Lan told her friend (not make) ___ such noise in class.|not to make|tell sb not to do sth|noise (n): tiếng ồn
+6|F|V|10. Linda spends her free time (bake) ___ yummy cakes.|baking|spend time + V-ing|yummy (adj): ngon tuyệt
+6|F|W|11. We can get a lot of ___ from television. (INFORM)|information|Sau a lot of + Danh từ|
+6|F|W|12. They usually ___ garbage on Thursdays. (COLLECTION)|collect|Động từ HTĐ số nhiều|garbage (n): rác thải
+6|F|W|13. His father is a safe driver. He always drives ___. (CAREFUL)|carefully|Trạng từ|
+6|F|W|14. The Internet is a very ___ means of communication. (USE)|useful|Tính từ bổ nghĩa|means of communication: phương tiện giao tiếp
+6|F|W|15. The children are advised to do the tasks ___. (DEPEND)|independently|Trạng từ mang nghĩa độc lập|independently (adv): một cách độc lập; advise (v): khuyên bảo
+6|M|G|16. ___ first person to arrive at the party was my best friend.|A,An,The,Ø|2|Số thứ tự dùng the|
+6|M|G|17. She usually goes ___ the supermarket every Saturday morning.|in,on,at,to|3|go to: đi đến|
+6|M|G|18. There isn’t too ___ information about this new phone model online.|much,many,little,few|0|information ko đếm được|
+6|M|G|19. This book is not as ___ the teacher recommended.|interesting,more interesting,most interesting,interesting as|3|So sánh bằng: as + adj + as|recommend (v): gợi ý, giới thiệu
+6|M|G|20. ___ the heavy rain, the football match continued until the end.|Because,In spite of,Because of,Although|1|Cụm danh từ + tương phản -> In spite of (hoặc Despite)|continue (v): tiếp tục
+6|M|G|21. The singer ___ won the award is very popular in our country.|which,who,whom,whose|1|Người làm CN|award (n): giải thưởng
+6|M|G|22. Penaldo: 'Could you lend me your dictionary for a moment?' Sa Tị: '___'|Yes of course. Here you are.,I don’t like.,Why don’t you buy one?,You should help yourself first.|0|Đồng ý cho mượn lịch sự|lend (v): cho mượn; dictionary (n): từ điển
+6|M|G|23. You should ___ the notes again before the test.|look over,check out,break down,run into|0|look over: xem qua, kiểm tra lại|
+6|M|G|24. I am reading a book about space. It ___ of twelve chapters.|consists,decides,turns,tries|0|consist of: bao gồm|chapter (n): chương sách
+6|M|G|25. The ___ of this shop will have chances to buy things with cheaper prices.|customers,audiences,listeners,watchers|0|Khách hàng của cửa hàng|customer (n): khách hàng; audience (n): khán giả
+11|M|P|1. A. stopped  B. wished  C. kicked  D. wanted|stopped,wished,kicked,wanted|3|'wanted' /id/, còn lại /t/|
+11|M|P|2. A. thank  B. those  C. thick  D. through|thank,those,thick,through|1|'those' /ð/, còn lại /θ/|
+11|M|P|3. A. night  B. kind  C. line  D. swim|night,kind,line,swim|3|'swim' /i/, còn lại /ai/|
+11|M|S|4. A. history  B. assistant  C. collection  D. Cambodian|history,assistant,collection,Cambodian|0|'history' âm 1, còn lại âm 2|assistant (n): trợ lý; Cambodian (n): người/tiếng Campuchia
+11|M|S|5. A. chicken  B. relax  C. forget  D. explain|chicken,relax,forget,explain|0|'chicken' âm 1, còn lại âm 2|explain (v): giải thích
+11|F|V|6. If this laptop (cost) ___ too much, he will buy a cheaper one.|costs|Câu điều kiện loại 1, if HTĐ số ít|laptop (n): máy tính xách tay
+11|F|V|7. Her daughter enjoys (watch) ___ videos on Youtube.|watching|enjoys + V-ing|
+11|F|V|8. Đức Cớp (read) ___ a magazine when I saw her.|was reading|QK tiếp diễn bị cắt ngang|magazine (n): tạp chí
+11|F|V|9. I wish my parents (stay) ___ at home now.|stayed|Câu ước ở hiện tại, lùi thì thành QKĐ|
+11|F|V|10. The old man asked the boys what they (do) ___ then.|were doing|Câu gián tiếp, 'then' (từ now) -> QK tiếp diễn|
+11|F|W|11. His parents didn’t have any ___ with him last week. (COMMUNICATE)|communication|Sau any cần Danh từ|communication (n): sự giao tiếp
+11|F|W|12. My favorite band performed ___ at the concert. (BEAUTIFUL)|beautifully|Trạng từ bổ nghĩa cho động từ perform|band (n): ban nhạc
+11|F|W|13. Don’t ask me to help with French. I am ___ at this language. (USE)|useless|Tính từ mang nghĩa tiêu cực (không giỏi/tệ)|useless (adj): vô dụng, kém cỏi
+11|F|W|14. Last year, many visitors ___ to stay in homestays and learn the lifestyle of the villagers. (DECISION)|decided|Động từ ở quá khứ (last year)|lifestyle (n): lối sống; villager (n): dân làng
+11|F|W|15. The tsunami has caused ___ damage to the Japanese. (CALCULATE)|incalculable|Tính từ: thiệt hại không thể đếm xuể/rất lớn|tsunami (n): sóng thần; incalculable (adj): không thể tính đếm được
+11|M|G|16. Her father is ___ doctor in a big hospital in the city.|an,a,the,x (no article)|1|Chỉ nghề nghiệp dùng 'a' (trước phụ âm)|
+11|M|G|17. Don’t put too ___ sugar in the orange juice. It’s not good for your health.|much,many,some,few|0|sugar ko đếm được -> much|
+11|M|G|18. Harvard University is one of the ___ universities in the world.|more famously,most famous,more famous,most famously|1|So sánh nhất với tính từ dài 'famous'|
+11|M|G|19. My cousin’s wedding will be ___ June.|at,in,on,for|1|Tháng dùng 'in'|wedding (n): lễ cưới
+11|M|G|20. Tet is a festival ___ gives us a chance to have family reunions.|who,whom,which,whose|2|Thay thế cho vật (festival) -> which|chance (n): cơ hội; family reunion (n): sự đoàn tụ gia đình
+11|M|G|21. He tried his best in the competition ___ he wanted to win the first prize.|although,because of,in spite of,because|3|Chỉ nguyên nhân + Mệnh đề -> because|competition (n): cuộc thi
+11|M|G|22. Úc Việt: 'Would you like to go to the cinema with me this weekend?' Huấn Rosé: '___'|Yes I’d love to,Yes I do,I agree with you,Yes it is|0|Lời mời lịch sự -> Yes, I'd love to|
+11|M|G|23. My sister will ___ my children when I am on business.|go down,get off,turn on,look after|3|Trông nom -> look after|on business: đi công tác
+11|M|G|24. To save money, we should ___ the amount of energy used in our homes.|reduce,increase,stop,leave|0|Tiết kiệm -> Giảm (reduce)|reduce (v): giảm; amount (n): số lượng
+11|M|G|25. English is his ___ tongue. Besides, he can speak French and Spanish.|mother,language,country,nation|0|Cụm từ: mother tongue (tiếng mẹ đẻ)|Besides: Ngoài ra
+20|M|P|1. A. collected  B. changed  C. formed  D. viewed|collected,changed,formed,viewed|0|'collected' /id/, còn lại /d/|
+20|M|P|2. A. break  B. mean  C. please  D. meat|break,mean,please,meat|0|'break' /ei/, còn lại /i:/|
+20|M|P|3. A. cheese  B. chicken  C. character  D. watch|cheese,chicken,character,watch|2|'character' /k/, còn lại /tʃ/|
+20|M|S|4. A. sentence  B. suggest  C. chicken  D. system|sentence,suggest,chicken,system|1|'suggest' âm 2, còn lại âm 1|
+20|M|S|5. A. vocabulary  B. expensive  C. university  D. information|vocabulary,expensive,university,information|1|'expensive' âm 2, còn lại âm 3|
+20|F|V|6. She usually (go) ___ to school by bike.|goes|HTĐ số ít|
+20|F|V|7. They (have) ___ a picnic by the river last weekend.|had|QKĐ|
+20|F|V|8. While I (cook) ___ dinner, my brother set the table.|was cooking|QK tiếp diễn|set the table: dọn bàn ăn
+20|F|V|9. He is interested in (learn) ___ how to play the guitar.|learning|in + V-ing|
+20|F|V|10. Why you (always/ borrow) ___ my pens without asking?|are you always borrowing|HT tiếp diễn phàn nàn|
+20|F|W|11. The teacher explained ___ the lesson. (CLEAR)|clearly|Trạng từ bổ nghĩa động từ|explain (v): giải thích
+20|F|W|12. The Internet is a wonderful ___ of modern life. (INVENT)|invention|Danh từ|
+20|F|W|13. My grandparents will ___ the 40th wedding anniversary this weekend. (CELEBRATION)|celebrate|Động từ sau will|anniversary (n): lễ kỷ niệm
+20|F|W|14. There are many ___ programs at the Festival in Hue. (CULTURE)|cultural|Tính từ|cultural (adj): thuộc văn hóa
+20|F|W|15. He was a worthy ___ of the Nobel Prize. (RECEIVE)|recipient|Danh từ chỉ người|worthy (adj): xứng đáng; recipient (n): người nhận
+20|M|G|16. I usually have a snack in ___ afternoon.|an,a,the,Ø|2|in the afternoon|snack (n): bữa ăn nhẹ
+20|M|G|17. We arrived ___ Ho Chi Minh City to attend the company meeting.|on,in,at,to|1|arrive in + thành phố/quốc gia|attend (v): tham gia
+20|M|G|18. This is the ___ movie I’ve ever seen.|interesting,more interesting,most interesting,as interesting|2|So sánh nhất|
+20|M|G|19. The woman ___ lives next door is a famous singer.|which,who,whose,what|1|Người làm CN -> who|
+20|M|G|20. There isn’t ___ milk left in the fridge, so we need to buy some more.|many,few,much,several|2|milk ko đếm được -> much|
+20|M|G|21. –Th.An: “Would you like to come to dinner next Friday?” –Jack 97: “___.”|Sure no problem.,I’m afraid.,I’d love to.,I hope so.|2|Đồng ý lời mời -> I'd love to|
+20|M|G|22. My sister didn’t get the job ___ she couldn’t speak English well enough.|so,because,therefore,though|1|Nguyên nhân -> because|
+20|M|G|23. The teacher told the students to ___ their homework before coming to class.|give up,take off,hand in,turn on|2|hand in: nộp bài|hand in: nộp bài
+20|M|G|24. He ___ responsibility for the failure of the experiment.|made,took,did,gave|1|take responsibility for: chịu trách nhiệm|responsibility (n): trách nhiệm; failure (n): sự thất bại; experiment (n): cuộc thí nghiệm
+20|M|G|25. My brother has a very positive ___ so he always believes everything will be fine.|behavior,attitude,action,appearance|1|positive attitude: thái độ tích cực|positive (adj): tích cực; attitude (n): thái độ
+        `;
+
+        additionalRaw.trim().split('\n').forEach(line => {
+            const parts = line.split('|');
+            if(parts.length >= 7) {
+                let inst = I.G;
+                if(parts[2]==='P') inst = I.P;
+                if(parts[2]==='S') inst = I.S;
+                if(parts[2]==='V') inst = I.V;
+                if(parts[2]==='W') inst = I.W;
+
+                rawQ.push([
+                    parseInt(parts[0]),
+                    parts[1],
+                    inst,
+                    parts[3],
+                    parts[1]==='M' ? parts[4].split(',') : null,
+                    parts[1]==='M' ? parseInt(parts[5]) : parts[5],
+                    parts[6],
+                    parts[7] || null
+                ]);
+            }
+        });
+
+        // Ánh xạ thành mảng questions
+        const questions = rawQ.map((q, index) => ({
+            id: index + 1,
+            sample: q[0],
+            type: q[1] === 'M' ? 'mcq' : 'fill',
+            instruction: q[2],
+            text: q[3],
+            options: q[4],
+            correctAnswer: q[5],
+            explanation: q[6],
+            translation: q[7]
+        }));
+
+        const TOTAL_Q = questions.length;
+
+        // --- STATE & APP LOGIC ---
+        const state = {
+            studentName: '',
+            currentIndex: 0,
+            answers: {}, 
+            perfectCount: 0,
+            redoCount: 0,
+            mistakesLog: [],
+            sampleReportShown: {},
+            streakCount: 0 // Biến đếm số câu đúng liên tiếp
+        };
+
+        function startApp() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            if (!nameInput) {
+                alert("Vui lòng nhập tên của em trước khi bắt đầu nhé!");
+                return;
+            }
+            state.studentName = nameInput;
+            document.getElementById('header-name').innerText = nameInput;
+            document.getElementById('report-name').innerText = nameInput;
+            document.getElementById('avatar-initial').innerText = nameInput.charAt(0).toUpperCase();
+            
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            document.getElementById('app-screen').classList.add('flex');
+            
+            initNavDrawer();
+            renderQuestion();
+        }
+
+        function initNavDrawer() {
+            const container = document.getElementById('nav-grid-container');
+            container.innerHTML = '';
+            
+            let html = '';
+            for (let s = 1; s <= 20; s++) {
+                const sampleQs = questions.filter(q => q.sample === s);
+                if (sampleQs.length === 0) continue;
+
+                html += `<div class="mb-6">
+                            <h4 class="font-bold text-gray-700 mb-3 border-b pb-1">Sample ${s}</h4>
+                            <div class="grid grid-cols-5 gap-2">`;
+                
+                sampleQs.forEach(q => {
+                    const isPassed = state.answers[q.id]?.passed;
+                    html += `<button onclick="jumpToQuestion(${q.id - 1})" id="nav-btn-${q.id}" 
+                                class="w-10 h-10 rounded-lg border-2 border-gray-200 flex items-center justify-center font-semibold text-sm transition-colors
+                                ${isPassed ? 'bg-green-100 border-green-500 text-green-700' : 'hover:bg-indigo-50 hover:border-indigo-300 text-gray-600'}
+                                ${q.id - 1 === state.currentIndex ? 'ring-2 ring-indigo-600 border-indigo-600' : ''}">
+                                ${isPassed ? '<i class="fa-solid fa-check text-xs"></i>' : (q.id % 25 === 0 ? 25 : q.id % 25)}
+                             </button>`;
+                });
+                html += `</div></div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function toggleNav() {
+            const drawer = document.getElementById('nav-drawer');
+            const overlay = document.getElementById('nav-overlay');
+            drawer.classList.toggle('open');
+            overlay.classList.toggle('hidden');
+        }
+
+        function jumpToQuestion(index) {
+            state.currentIndex = index;
+            toggleNav();
+            renderQuestion();
+            updateNavHighlights();
+        }
+
+        function updateNavHighlights() {
+            document.querySelectorAll('[id^="nav-btn-"]').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-indigo-600', 'border-indigo-600');
+            });
+            const currentBtn = document.getElementById(`nav-btn-${questions[state.currentIndex].id}`);
+            if(currentBtn) currentBtn.classList.add('ring-2', 'ring-indigo-600', 'border-indigo-600');
+        }
+
+        function getSampleStats(sampleId) {
+            let passed = 0, perfect = 0, redo = 0;
+            const sampleQs = questions.filter(q => q.sample === sampleId);
+            sampleQs.forEach(q => {
+                const ans = state.answers[q.id];
+                if (ans && ans.passed) {
+                    passed++;
+                    if (ans.attempts === 1) perfect++;
+                    else redo++;
+                }
+            });
+            return { passed, total: sampleQs.length, perfect, redo };
+        }
+
+        let selectedMcqIndex = null;
+
+        function renderQuestion(customSuccessTitle) {
+            const q = questions[state.currentIndex];
+            const qState = state.answers[q.id];
+            const isPassed = qState?.passed || false;
+
+            document.getElementById('sample-badge').innerHTML = `<i class="fa-solid fa-bookmark"></i> Sample ${q.sample}`;
+            document.getElementById('current-q-num').innerText = q.id;
+            document.getElementById('instruction-text').innerText = q.instruction;
+            
+            // Text & Hint
+            let qHTML = q.text;
+            if(q.translation && !isPassed) {
+                 qHTML += `<div class="mt-3 block px-4 py-2 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800 font-medium shadow-sm">
+                            <i class="fa-solid fa-lightbulb text-yellow-500 mr-2"></i> <b>Từ vựng:</b> ${q.translation}
+                          </div>`;
+            }
+            document.getElementById('question-text').innerHTML = qHTML;
+            
+            const inputArea = document.getElementById('input-area');
+            inputArea.innerHTML = '';
+            selectedMcqIndex = null;
+
+            if (q.type === 'mcq') {
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = `option-btn w-full text-left px-5 py-4 rounded-xl border-2 border-gray-200 font-semibold text-gray-700 bg-white hover:border-indigo-400 focus:outline-none ${isPassed && idx === q.correctAnswer ? 'correct' : ''}`;
+                    btn.innerText = opt;
+                    if (!isPassed) {
+                        btn.onclick = () => selectOption(idx, btn);
+                    } else {
+                        btn.disabled = true;
+                    }
+                    inputArea.appendChild(btn);
+                });
+            } else {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = 'fill-input';
+                input.className = `w-full px-5 py-4 rounded-xl border-2 border-gray-300 focus:border-indigo-500 focus:ring-0 outline-none text-lg font-semibold ${isPassed ? 'bg-green-50 border-green-500 text-green-700' : ''}`;
+                input.placeholder = "Nhập đáp án của em vào đây...";
+                if (isPassed) {
+                    input.value = qState.userAnswer;
+                    input.disabled = true;
+                } else {
+                    input.addEventListener('keypress', function (e) {
+                        if (e.key === 'Enter') checkAnswer();
+                    });
+                }
+                inputArea.appendChild(input);
+                if (!isPassed) setTimeout(() => input.focus(), 100);
+            }
+
+            const feedback = document.getElementById('feedback-area');
+            feedback.className = 'hidden rounded-xl p-4 mb-6 transform transition-all duration-300';
+            
+            const btnCheck = document.getElementById('btn-check');
+            const btnNext = document.getElementById('btn-next');
+            const btnSampleReport = document.getElementById('btn-sample-report');
+            const btnReport = document.getElementById('btn-report');
+
+            if (isPassed) {
+                btnCheck.classList.add('hidden');
+                let title = customSuccessTitle || "Tuyệt vời! Em đã làm đúng.";
+                showFeedback(true, title, q.explanation);
+                
+                const passedCount = Object.values(state.answers).filter(a => a.passed).length;
+                const sampleStats = getSampleStats(q.sample);
+
+                if (passedCount === TOTAL_Q) {
+                    btnNext.classList.add('hidden');
+                    btnSampleReport.classList.remove('hidden');
+                    btnReport.classList.remove('hidden');
+                } else if (sampleStats.passed === sampleStats.total) {
+                    btnNext.classList.remove('hidden');
+                    btnSampleReport.classList.remove('hidden');
+                    btnReport.classList.add('hidden');
+                } else {
+                    btnNext.classList.remove('hidden');
+                    btnSampleReport.classList.add('hidden');
+                    btnReport.classList.add('hidden');
+                }
+            } else {
+                btnCheck.classList.remove('hidden');
+                btnNext.classList.add('hidden');
+                btnSampleReport.classList.add('hidden');
+                btnReport.classList.add('hidden');
+            }
+        }
+
+        function selectOption(idx, btnElement) {
+            selectedMcqIndex = idx;
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected', 'border-indigo-500', 'bg-indigo-50', 'text-indigo-700');
+            });
+            btnElement.classList.add('selected', 'border-indigo-500', 'bg-indigo-50', 'text-indigo-700');
+        }
+
+        function showFeedback(isCorrect, title, desc) {
+            const fb = document.getElementById('feedback-area');
+            const icon = document.getElementById('feedback-icon');
+            const t = document.getElementById('feedback-title');
+            const d = document.getElementById('feedback-desc');
+
+            fb.classList.remove('hidden', 'bg-green-100', 'bg-red-100', 'text-green-800', 'text-red-800');
+            
+            if (isCorrect) {
+                fb.classList.add('bg-green-100', 'text-green-800');
+                icon.innerHTML = '<i class="fa-solid fa-circle-check text-green-600"></i>';
+                t.innerText = title;
+                t.className = "font-bold text-lg mb-1 text-green-800";
+            } else {
+                fb.classList.add('bg-red-100', 'text-red-800');
+                icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-red-600"></i>';
+                t.innerText = title;
+                t.className = "font-bold text-lg mb-1 text-red-800";
+            }
+            d.innerText = desc || '';
+        }
+
+        function showCombo(streak) {
+            if (streak < 2) return; // Chỉ hiện hiệu ứng khi đúng từ 2 câu trở lên
+            
+            let text = "";
+            let color = "";
+            switch(streak) {
+                case 2: text = "DOUBLE KILL!"; color = "bg-gradient-to-r from-green-400 to-blue-500"; break;
+                case 3: text = "TRIPLE KILL!!"; color = "bg-gradient-to-r from-blue-400 to-purple-600"; break;
+                case 4: text = "QUADRA KILL!!!"; color = "bg-gradient-to-r from-purple-500 to-pink-500"; break;
+                case 5: text = "PENTA KILL!!!!"; color = "bg-gradient-to-r from-red-600 via-yellow-500 to-red-600"; break;
+                case 6: text = "LEGENDARY"; color = "bg-gradient-to-r from-yellow-400 via-orange-500 to-yellow-400"; break;
+                case 7: text = "YOU ARE SUPERHERO"; color = "bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500"; break;
+                case 8: text = "UNSTOPPABLE"; color = "bg-gradient-to-r from-orange-500 via-red-500 to-rose-600"; break;
+                case 9: text = "PERFECT"; color = "bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500"; break;
+                default: text = "MONSTER KILL"; color = "bg-gradient-to-r from-red-700 via-pink-600 to-purple-900"; break; // Từ 10 câu trở lên
+            }
+
+            const popup = document.getElementById('combo-popup');
+            const comboText = document.getElementById('combo-text');
+            
+            // Xóa animation cũ nếu có để chạy lại từ đầu
+            popup.classList.add('hidden');
+            void comboText.offsetWidth; // Trigger reflow để reset css animation
+            
+            comboText.className = `text-6xl sm:text-8xl md:text-9xl font-black italic text-transparent bg-clip-text text-center px-4 combo-anim ${color}`;
+            comboText.innerText = text;
+            popup.classList.remove('hidden');
+
+            setTimeout(() => {
+                popup.classList.add('hidden');
+            }, 2000); // Ẩn sau 2 giây
+        }
+
+        function fireMoneyConfetti(streak) {
+            // Định nghĩa các hình dạng tùy chỉnh an toàn (tránh lỗi crash nếu trình duyệt không hỗ trợ emoji shape)
+            let shapesArr = ['circle', 'square'];
+            try {
+                if (typeof confetti.shapeFromText === 'function') {
+                    const coin = confetti.shapeFromText({ text: '🪙', scalar: 3 });
+                    const dollar = confetti.shapeFromText({ text: '💵', scalar: 3 });
+                    const diamond = confetti.shapeFromText({ text: '💎', scalar: 3 });
+                    const bag = confetti.shapeFromText({ text: '💰', scalar: 3 });
+                    shapesArr = [coin, dollar, diamond, bag];
+                }
+            } catch (e) {
+                console.warn("Emoji confetti not supported, fallback to default shapes.");
+            }
+            
+            // Tăng cường độ theo combo streak (Tối đa x10 cho mốc Monster Kill)
+            const multiplier = Math.min(Math.max(1, streak), 10); 
+            const particleCount = 5 + (multiplier * 2); // Tối đa 25 hạt mỗi frame
+            const spread = 50 + (multiplier * 10);
+            const startVelocity = 60 + (multiplier * 3);
+
+            var duration = 400 + (multiplier * 150); // Thời gian mưa kéo dài hơn theo combo
+            var end = Date.now() + duration;
+
+            (function frame() {
+                // Mưa tiền bên trái
+                confetti({
+                    particleCount: particleCount,
+                    angle: 60,
+                    spread: spread,
+                    origin: { x: 0.1, y: 0.8 }, 
+                    startVelocity: startVelocity,
+                    shapes: shapesArr,
+                    ticks: 150,
+                    gravity: 1.2,
+                    scalar: 1 + (multiplier * 0.1), // Size to hơn một chút nếu streak cao
+                    zIndex: 9999,
+                    disableForReducedMotion: true
+                });
+                // Mưa tiền bên phải
+                confetti({
+                    particleCount: particleCount,
+                    angle: 120,
+                    spread: spread,
+                    origin: { x: 0.9, y: 0.8 },
+                    startVelocity: startVelocity,
+                    shapes: shapesArr,
+                    ticks: 150,
+                    gravity: 1.2,
+                    scalar: 1 + (multiplier * 0.1),
+                    zIndex: 9999,
+                    disableForReducedMotion: true
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        function checkAnswer() {
+            const q = questions[state.currentIndex];
+            if (!state.answers[q.id]) {
+                state.answers[q.id] = { attempts: 0, passed: false };
+            }
+            const qState = state.answers[q.id];
+
+            let isCorrect = false;
+            let userAnswerStr = "";
+
+            if (q.type === 'mcq') {
+                if (selectedMcqIndex === null) {
+                    showFeedback(false, "Oops!", "Em chưa chọn đáp án nào cả.");
+                    return;
+                }
+                isCorrect = (selectedMcqIndex === q.correctAnswer);
+                userAnswerStr = q.options[selectedMcqIndex];
+            } else {
+                const inputVal = document.getElementById('fill-input').value.trim();
+                if (!inputVal) {
+                    showFeedback(false, "Oops!", "Em chưa nhập đáp án.");
+                    return;
+                }
+                isCorrect = (inputVal.toLowerCase() === q.correctAnswer.toLowerCase());
+                userAnswerStr = inputVal;
+            }
+
+            qState.attempts++;
+
+            if (isCorrect) {
+                qState.passed = true;
+                qState.userAnswer = userAnswerStr;
+                
+                // Tính toán Streak và điểm Perfect
+                if (qState.attempts === 1) {
+                    state.perfectCount++;
+                    state.streakCount++; // Tăng chuỗi nếu đúng ngay lần đầu
+                } else {
+                    state.redoCount++;
+                    state.streakCount = 0; // Đứt chuỗi nếu phải thử lại (sai ngay tại câu hiện tại trước đó)
+                }
+
+                // Gọi hiệu ứng combo và phun tiền
+                showCombo(state.streakCount);
+                fireMoneyConfetti(Math.max(1, state.streakCount));
+
+                // Cập nhật lời khen ngợi dựa trên chuỗi Combo
+                let successTitle = "Tuyệt vời! Em đã làm đúng.";
+                if (state.streakCount >= 10) {
+                    successTitle = `🔥 MONSTER KILL - ${state.streakCount} CÂU ĐÚNG LIÊN TIẾP!`;
+                } else if (state.streakCount === 9) {
+                    successTitle = `✨ PERFECT - ${state.streakCount} CÂU ĐÚNG LIÊN TIẾP!`;
+                } else if (state.streakCount === 8) {
+                    successTitle = `☄️ UNSTOPPABLE - ${state.streakCount} CÂU ĐÚNG LIÊN TIẾP!`;
+                } else if (state.streakCount === 7) {
+                    successTitle = `🦸 YOU ARE SUPERHERO - ${state.streakCount} CÂU ĐÚNG LIÊN TIẾP!`;
+                } else if (state.streakCount === 6) {
+                    successTitle = `🌟 LEGENDARY - ${state.streakCount} CÂU ĐÚNG LIÊN TIẾP!`;
+                } else if (state.streakCount === 5) {
+                    successTitle = `🔥 KHỦNG KHIẾP! PENTA KILL - ${state.streakCount} CÂU ĐÚNG LIÊN TIẾP!`;
+                } else if (state.streakCount > 1) {
+                    successTitle = `Giỏi quá! Đang chuỗi đúng ${state.streakCount} câu.`;
+                }
+                
+                updateProgress();
+                renderQuestion(successTitle); 
+                
+                const navBtn = document.getElementById(`nav-btn-${q.id}`);
+                if(navBtn) {
+                    navBtn.className = "w-10 h-10 rounded-lg flex items-center justify-center font-semibold text-sm transition-colors bg-green-100 border-2 border-green-500 text-green-700 ring-2 ring-indigo-600";
+                    navBtn.innerHTML = '<i class="fa-solid fa-check text-xs"></i>';
+                }
+
+                const sampleStats = getSampleStats(q.sample);
+                if (sampleStats.passed === sampleStats.total && !state.sampleReportShown[q.sample]) {
+                    state.sampleReportShown[q.sample] = true;
+                    // Đợi thêm thời gian nếu có chuỗi bùng nổ để học sinh xem xong hiệu ứng
+                    setTimeout(() => showSampleReport(q.sample), state.streakCount >= 2 ? 2500 : 1000);
+                }
+
+            } else {
+                let hint = q.explanation || "Hãy đọc kỹ lại câu hỏi và thử lại nhé!";
+                showFeedback(false, "Chưa chính xác rồi!", hint);
+                
+                state.streakCount = 0; // Đứt chuỗi combo nếu sai, trở lại từ đầu
+                
+                // Track mistake
+                const existingLog = state.mistakesLog.find(m => m.id === q.id);
+                if (existingLog) {
+                    existingLog.count++;
+                } else {
+                    let correctStr = q.type === 'mcq' ? q.options[q.correctAnswer] : q.correctAnswer;
+                    state.mistakesLog.push({ id: q.id, text: q.text, correct: correctStr, count: 1 });
+                }
+                
+                // Visual shake
+                const inputArea = document.getElementById('input-area');
+                inputArea.classList.add('animate-bounce');
+                setTimeout(() => inputArea.classList.remove('animate-bounce'), 500);
+            }
+        }
+
+        function nextQuestion() {
+            closeSampleReport();
+            let nextIdx = state.currentIndex + 1;
+            while (nextIdx < TOTAL_Q && state.answers[questions[nextIdx].id]?.passed) {
+                nextIdx++;
+            }
+            if (nextIdx < TOTAL_Q) {
+                state.currentIndex = nextIdx;
+                renderQuestion();
+                updateNavHighlights();
+            } else {
+                // If all next questions are passed, find the first unpassed one
+                let firstUnpassed = -1;
+                for(let i=0; i<TOTAL_Q; i++){
+                    if(!state.answers[questions[i].id]?.passed) {
+                        firstUnpassed = i;
+                        break;
+                    }
+                }
+                if(firstUnpassed !== -1) {
+                    state.currentIndex = firstUnpassed;
+                    renderQuestion();
+                    updateNavHighlights();
+                } else {
+                    showReport();
+                }
+            }
+        }
+
+        function updateProgress() {
+            const passedCount = Object.values(state.answers).filter(a => a.passed).length;
+            const percent = (passedCount / TOTAL_Q) * 100;
+            
+            document.getElementById('progress-bar-desktop').style.width = `${percent}%`;
+            document.getElementById('progress-bar-mobile').style.width = `${percent}%`;
+            document.getElementById('progress-text').innerText = `Hoàn thành: ${passedCount}/${TOTAL_Q}`;
+        }
+
+        function showSampleReport(sampleId) {
+            const id = sampleId || questions[state.currentIndex].sample;
+            const stats = getSampleStats(id);
+            
+            document.getElementById('sr-sample-id').innerText = id;
+            document.getElementById('sr-passed').innerText = `${stats.passed}/${stats.total}`;
+            document.getElementById('sr-perfect').innerText = stats.perfect;
+            document.getElementById('sr-redo').innerText = stats.redo;
+            
+            document.getElementById('sample-report-screen').classList.remove('hidden');
+        }
+
+        function closeSampleReport() {
+            document.getElementById('sample-report-screen').classList.add('hidden');
+        }
+
+        function showReport() {
+            const passedCount = Object.values(state.answers).filter(a => a.passed).length;
+            document.getElementById('stat-total').innerText = `${passedCount}/${TOTAL_Q}`;
+            document.getElementById('stat-perfect').innerText = state.perfectCount;
+            document.getElementById('stat-redo').innerText = state.redoCount;
+
+            const tbody = document.getElementById('mistakes-table-body');
+            tbody.innerHTML = '';
+            
+            if (state.mistakesLog.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-gray-500 italic">Thật tuyệt vời! Em không sai câu nào.</td></tr>`;
+            } else {
+                state.mistakesLog.sort((a,b) => b.count - a.count).forEach(m => {
+                    let tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-50 transition-colors";
+                    tr.innerHTML = `
+                        <td class="py-3 px-4 font-bold text-gray-600 border-b">${m.id}</td>
+                        <td class="py-3 px-4 text-gray-800 border-b">${m.text.substring(0, 60)}...</td>
+                        <td class="py-3 px-4 font-bold text-green-600 border-b">${m.correct}</td>
+                        <td class="py-3 px-4 text-center font-bold text-red-500 border-b">${m.count}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            document.getElementById('report-screen').classList.remove('hidden');
+        }
+
+        function closeReport() {
+            document.getElementById('report-screen').classList.add('hidden');
+        }
+
+    </script>
+</body>
+</html>
